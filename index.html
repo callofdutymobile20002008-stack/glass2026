@@ -4,27 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111827" />
-    <title>Glass Gallery | گالری شیشه‌ای</title>
+    <meta name="description" content="Xiaomi Wallpaper — مجموعه والپیپرهای منتخب شیائومی" />
+    <title>Xiaomi Wallpaper</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
-        <a class="brand" href="#"><span class="brand-mark">G</span><span>Glass Gallery<small>گالری شیشه‌ای</small></span></a>
+        <a class="brand" href="#" aria-label="Xiaomi Wallpaper">
+          <span class="brand-mark">X</span>
+          <span>Xiaomi Wallpaper</span>
+        </a>
         <button id="login-open" class="button button-ghost">ورود مدیر</button>
       </header>
       <main>
-        <section class="hero glass">
-          <div class="eyebrow"><span class="pulse"></span> فضای شخصی تصاویر</div>
-          <h1>لحظه‌ها، در قاب شیشه‌ای.</h1>
-          <p>مجموعه‌ای از تصاویر منتخب؛ برای دیدن و دریافت، آزاد برای همه.</p>
-          <div class="hero-actions"><button id="admin-upload" class="button button-primary hidden">＋ افزودن عکس</button><span id="admin-state" class="muted">نمایش عمومی</span></div>
-        </section>
         <section class="gallery-section">
-          <div class="section-heading"><div><span class="eyebrow">COLLECTION</span><h2>گالری تصاویر</h2></div><span id="photo-count" class="count">۰ تصویر</span></div>
+          <div class="section-heading">
+            <div><h2>والپیپرها</h2></div>
+            <span id="photo-count" class="count">۰ تصویر</span>
+          </div>
+          <div class="hero-actions"><button id="admin-upload" class="button button-primary hidden">＋ افزودن عکس</button><span id="admin-state" class="muted">نمایش عمومی</span></div>
           <div id="gallery" class="gallery-grid"><div class="empty glass">در حال دریافت تصاویر…</div></div>
         </section>
       </main>
-      <footer>ساخته‌شده با <span>◆</span> برای Glass Gallery</footer>
     </div>
 
     <dialog id="login-dialog" class="dialog glass">
@@ -41,9 +42,9 @@
     <dialog id="upload-dialog" class="dialog glass">
       <form id="upload-form">
         <button type="button" class="close" data-close="upload-dialog" aria-label="بستن">×</button>
-        <span class="eyebrow">NEW MEMORY</span><h2>افزودن تصویر</h2>
+        <span class="eyebrow">NEW WALLPAPER</span><h2>افزودن والپیپر</h2>
         <label>انتخاب عکس<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></label>
-        <label>عنوان تصویر<input id="photo-title" type="text" maxlength="80" placeholder="مثلاً غروب بارانی" /></label>
+        <label>عنوان تصویر<input id="photo-title" type="text" maxlength="80" placeholder="عنوان والپیپر" /></label>
         <button class="button button-primary full" type="submit">آپلود تصویر</button>
         <p id="upload-message" class="form-message" role="status"></p>
       </form>
