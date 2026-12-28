@@ -22,7 +22,13 @@ const loginDialog = $('login-dialog');
 const uploadDialog = $('upload-dialog');
 let currentUser = null;
 
-$('login-open').addEventListener('click', () => loginDialog.showModal());
+$('login-open').addEventListener('click', async () => {
+  if (currentUser) {
+    await signOut(auth);
+  } else {
+    loginDialog.showModal();
+  }
+});
 $('admin-upload').addEventListener('click', () => uploadDialog.showModal());
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).close()));
 
@@ -33,11 +39,6 @@ onAuthStateChanged(auth, (user) => {
   $('admin-state').textContent = currentUser ? 'مدیر وارد شده است' : 'نمایش عمومی';
   if (user && !currentUser) signOut(auth);
 });
-$('login-open').addEventListener('click', async () => {
-  if (!currentUser) return;
-  await signOut(auth);
-});
-
 $('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   $('login-message').textContent = 'در حال ورود…';
