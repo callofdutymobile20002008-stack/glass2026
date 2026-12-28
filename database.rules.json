@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "gallery": {
+      ".read": true,
+      ".write": "auth != null && auth.uid == 'RyfUXGgsszTKtd9nRTTpomFsgXF2'"
+    }
+  }
+}
