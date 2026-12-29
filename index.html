@@ -22,7 +22,7 @@
             <div><h2>والپیپرها</h2></div>
             <span id="photo-count" class="count">۰ تصویر</span>
           </div>
-          <div class="hero-actions"><button id="admin-upload" class="button button-primary hidden">＋ افزودن عکس</button><span id="admin-state" class="muted">نمایش عمومی</span></div>
+          <div class="hero-actions"><button id="upload-open" class="button button-primary">＋ آپلود عکس</button><span id="admin-state" class="muted">برای آپلود، کد دسترسی لازم است.</span></div>
           <div id="gallery" class="gallery-grid"><div class="empty glass">در حال دریافت تصاویر…</div></div>
         </section>
       </main>
@@ -43,6 +43,7 @@
       <form id="upload-form">
         <button type="button" class="close" data-close="upload-dialog" aria-label="بستن">×</button>
         <span class="eyebrow">NEW WALLPAPER</span><h2>افزودن والپیپر</h2>
+        <label>کد دسترسی<input id="upload-code" type="password" autocomplete="off" required placeholder="کد آپلود" /></label>
         <label>انتخاب عکس<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></label>
         <label>عنوان تصویر<input id="photo-title" type="text" maxlength="80" placeholder="عنوان والپیپر" /></label>
         <button class="button button-primary full" type="submit">آپلود تصویر</button>

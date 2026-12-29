@@ -1,7 +1,7 @@
 import './style.css';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getDatabase, ref, onValue, push, set } from 'firebase/database';
+import { getDatabase, ref, onValue } from 'firebase/database';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCAtsqx4O8TwdtAemSwFZme7OVpevsqbiA',
@@ -29,12 +29,11 @@ $('login-open').addEventListener('click', async () => {
     loginDialog.showModal();
   }
 });
-$('admin-upload').addEventListener('click', () => uploadDialog.showModal());
+$('upload-open').addEventListener('click', () => uploadDialog.showModal());
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).close()));
 
 onAuthStateChanged(auth, (user) => {
   currentUser = user && user.uid === OWNER_UID ? user : null;
-  $('admin-upload').classList.toggle('hidden', !currentUser);
   $('login-open').textContent = currentUser ? 'خروج مدیر' : 'ورود مدیر';
   $('admin-state').textContent = currentUser ? 'مدیر وارد شده است' : 'نمایش عمومی';
   if (user && !currentUser) signOut(auth);
@@ -96,9 +95,9 @@ onValue(ref(db, 'gallery'), (snapshot) => {
 
 $('upload-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!currentUser || currentUser.uid !== OWNER_UID) return;
   const file = $('photo-file').files[0];
-  if (!file) return;
+  const code = $('upload-code').value;
+  if (!file || !code) return;
   if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)) {
     $('upload-message').textContent = 'فقط عکس با فرمت JPG، PNG، WEBP یا AVIF مجاز است.';
     return;
@@ -107,31 +106,38 @@ $('upload-form').addEventListener('submit', async (event) => {
     $('upload-message').textContent = 'حجم عکس باید کمتر از ۱۰ مگابایت باشد.';
     return;
   }
-  $('upload-message').textContent = 'در حال آماده‌سازی آپلود امن…';
+  $('upload-message').textContent = 'در حال بررسی کد و آماده‌سازی آپلود…';
   try {
-    const token = await currentUser.getIdToken();
-    const signResponse = await fetch('/api/sign-upload', {
+    const signResponse = await fetch('/api/upload', {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sign', code })
     });
-    if (!signResponse.ok) throw new Error('تأیید مدیر انجام نشد. تنظیمات سرور را بررسی کن.');
     const signed = await signResponse.json();
+    if (!signResponse.ok) throw new Error(signed.error || 'کد دسترسی تأیید نشد.');
     const body = new FormData();
     body.append('file', file);
     body.append('api_key', signed.apiKey);
     body.append('timestamp', String(signed.timestamp));
+    body.append('folder', signed.folder);
     body.append('signature', signed.signature);
-    const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: 'POST', body });
+    const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, { method: 'POST', body });
     const uploaded = await uploadResponse.json();
     if (!uploadResponse.ok) throw new Error(uploaded.error?.message || 'آپلود تصویر ناموفق بود.');
-    const record = push(ref(db, 'gallery'));
-    await set(record, {
-      url: uploaded.secure_url,
-      publicId: uploaded.public_id,
-      title: $('photo-title').value.trim().slice(0, 80),
-      createdAt: Date.now()
+    const saveResponse = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'save',
+        code,
+        url: uploaded.secure_url,
+        publicId: uploaded.public_id,
+        title: $('photo-title').value.trim().slice(0, 80)
+      })
     });
-    $('upload-message').textContent = 'تصویر با موفقیت اضافه شد.';
+    const saved = await saveResponse.json();
+    if (!saveResponse.ok) throw new Error(saved.error || 'ثبت تصویر در گالری ناموفق بود.');
+    $('upload-message').textContent = 'تصویر با موفقیت به گالری اضافه شد.';
     $('upload-form').reset();
     setTimeout(() => uploadDialog.close(), 900);
   } catch (error) {
